@@ -1,0 +1,39 @@
+paths:
+  drug_embeddings: /data/drug_embeddings.pkl
+  cell_embeddings: /data/cell_line_embeddings.pkl
+  ic50_matrix: /data/IC50_CCLE_imputed.csv
+  output_dir: /outputs/gbfn
+
+model:
+  drug_embedding_dim: 768
+  cell_embedding_dim: 643
+  latent_dim: 256
+  drug_units: [1024, 512, 256]
+  cell_units: [1024, 512, 256]
+  head_units: [512, 256, 128]
+  dropout: 0.3
+  fusion:
+    gate: Linear(512, 256) + sigmoid
+    drug_weighting: g * h_drug
+    cell_weighting: (1 - g) * h_cell
+    fused_representation: concat(g * h_drug, (1 - g) * h_cell)
+
+training:
+  seed: 42
+  device: cuda
+  learning_rate: 0.0003
+  batch_size: 512
+  max_epochs: 300
+  patience: 30
+  weight_decay: 0.0001
+  warmup_steps: 500
+  num_workers: 4
+  loss: mse
+  optimizer: Adam
+  scheduler: cosine_warmup_lambda
+
+split:
+  ratio: [0.8, 0.1, 0.1]
+  train_size: 109980
+  validation_size: 13747
+  test_size: 13748
